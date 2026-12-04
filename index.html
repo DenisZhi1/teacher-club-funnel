@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Клуб для педагогов — воронка</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f5f2fb;
+    --ink: #271b3d;
+    --muted: #665a75;
+    --violet: #603ab3;
+    --lilac: #ebe3fa;
+    --line: #ded5ea;
+    --lime: #def5a0;
+    --white: #fff;
+    --warm: #faf0dc;
+    --warm-ink: #745222;
+    --radius: 18px;
+    --page-gutter: 36px;
+    font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  *, *::before, *::after { box-sizing: border-box }
+  body { margin: 0 }
+  h1, h2, h3, p, dl, dd, blockquote { margin: 0 }
+  a { color: inherit }
+  button, input, textarea { font: inherit }
+  button { cursor: pointer }
+  button:disabled { cursor: default; opacity: .44 }
+  button, a, input, textarea { -webkit-tap-highlight-color: transparent }
+  :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px }
+  [hidden] { display: none !important }
+  [id] { scroll-margin-top: 85px }
+  .wrap { width: min(1320px, calc(100% - 2 * var(--page-gutter))); margin-inline: auto }
+  .topbar { position: sticky; z-index: 3; top: 0; background: var(--paper); border-bottom: 1px solid var(--line) }
+  .topbar-inner { display: flex; align-items: center; gap: 22px; min-height: 65px }
+  .brand { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; font-weight: 750 }
+  .brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: var(--ink); color: var(--lime); font-size: 19px }
+  .navigation { display: flex; align-items: center; gap: 18px; margin-inline-start: auto; font-size: .9rem }
+  .navigation a { text-decoration: none; color: var(--muted) }
+  .navigation a:hover { color: var(--violet) }
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+  .button {
+    display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+    min-height: 39px; padding: 7px 13px; border: 1px solid var(--line);
+    border-radius: 9px; color: var(--ink); background: var(--white);
+    font-size: .86rem; font-weight: 650; text-decoration: none;
+  }
+  .button:hover { border-color: var(--violet) }
+  .button-primary { background: var(--violet); border-color: var(--violet); color: var(--white) }
+  .button-primary:hover { background: #4b2899 }
+  .button-danger { color: #983a46 }
+  .save-note { font-size: .82rem; color: var(--muted) }
+  .save-note[data-error] { color: #983a46 }
+  .storage-bar { background: var(--lilac); padding: 10px var(--page-gutter) }
+  .storage-bar .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; width: min(1320px, 100%) }
+  main { padding-block: 24px 60px }
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, .75fr);
+    align-items: center; gap: clamp(24px, 5vw, 82px);
+    padding: clamp(25px, 4.2vw, 62px); border-radius: 25px; background: var(--ink); color: var(--white);
+  }
+  .hero h1 { font-size: clamp(2.5rem, 5.3vw, 5.3rem); letter-spacing: -.075em; font-weight: 800; line-height: .96; overflow-wrap: anywhere }
+  .hero-intro { max-width: 56ch; margin-top: 21px; font-size: clamp(.99rem, 1.35vw, 1.18rem); color: #e7dff0 }
+  .hero-aside {
+    background: var(--lime); color: var(--ink); padding: clamp(20px, 2.8vw, 37px);
+    border-radius: 15px 15px 26px 15px;
+  }
+  .hero-aside h2 { font: italic 1.7rem/1.05 Georgia, serif; margin-bottom: 17px }
+  .hero-aside ol { list-style: none; padding: 0; margin: 0 }
+  .hero-aside li { position: relative; padding-inline-start: 22px; font-weight: 650; overflow-wrap: anywhere }
+  .hero-aside li + li { margin-top: 10px }
+  .hero-aside li::before { content: "↓"; position: absolute; inset-inline-start: 0; color: #574373 }
+  .hero-aside li:last-child::before { content: "✓" }
+  .section-head { display: flex; gap: 9px 22px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin-block: 24px 13px }
+  .section-head h2 { font-size: clamp(1.48rem, 3vw, 2.35rem); line-height: 1.12; letter-spacing: -.05em }
+  .section-head p { font-size: .9rem; color: var(--muted) }
+  .plans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
+  .plan {
+    padding: 16px; border: 1px solid var(--line); border-radius: 13px;
+    border-top: 4px solid var(--plan-accent, #c0a9eb); background: var(--white); overflow-wrap: anywhere;
+  }
+  .plan:nth-child(2) { --plan-accent: #a588de }
+  .plan:nth-child(3) { --plan-accent: #8d68d1 }
+  .plan:nth-child(4) { --plan-accent: var(--violet) }
+  .plan:nth-child(5) { --plan-accent: #9dbc4a; background: #f1f8d8 }
+  .plan-level { display: block; margin-bottom: 6px; color: var(--muted); font-size: .76rem; font-weight: 700 }
+  .plan h3 { font-size: 1.02rem; line-height: 1.2 }
+  .plan-price { margin-block: 7px; font-size: 1.42rem; font-weight: 780; letter-spacing: -.045em; font-variant-numeric: tabular-nums }
+  .plan-copy { color: var(--muted); font-size: .85rem; line-height: 1.47; white-space: pre-line }
+  .funnel { margin-top: 35px; border-top: 1px solid var(--line) }
+  .funnel .section-head { margin-top: 26px }
+  .route-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-block: 14px 12px }
+  .route-tab { padding-inline: 16px; border-radius: 999px }
+  .route-tab[aria-pressed="true"] { border-color: var(--ink); color: var(--white); background: var(--ink) }
+  .route-intro { margin-bottom: 14px; color: var(--muted); font-size: .9rem }
+  .tier-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 13px }
+  .tier-tabs > span { margin-right: 5px; font-size: .86rem; font-weight: 680 }
+  .tier-tabs .button[aria-pressed="true"] { border-color: var(--violet); background: var(--lilac); color: var(--ink) }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(285px, .44fr); gap: 16px; align-items: start }
+  .map, .detail { min-width: 0; border: 1px solid var(--line); background: var(--white); border-radius: var(--radius) }
+  .map { overflow: hidden }
+  .map-key { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: .79rem; color: var(--muted) }
+  .map-key span { display: inline-flex; gap: 7px; align-items: center }
+  .map-key span::before { content: ""; width: 11px; height: 11px; border: 1px solid #8167a7; background: var(--lilac) }
+  .map-key .key-decision::before { transform: rotate(45deg); background: var(--warm); border-color: #9f7942 }
+  .map-key .key-terminal::before { width: 16px; border-radius: 999px; background: #e8f4ce; border-color: #759442 }
+  .map-window { overflow-x: auto; background-color: #faf8fe; background-image: radial-gradient(#dfd5ed 1px, transparent 1px); background-size: 15px 15px }
+  .board {
+    display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    align-items: center; padding: 21px clamp(36px, 3vw, 45px);
+    gap: 42px clamp(61px, 8vw, 116px); min-width: 432px; position: relative; isolation: isolate;
+  }
+  .graph-lines, .graph-labels { position: absolute; inset: 0; pointer-events: none }
+  .graph-lines { width: 100%; height: 100%; overflow: visible }
+  .graph-lines path { fill: none; stroke: #74579d; stroke-width: 1.7; stroke-linejoin: round }
+  .graph-lines path.secondary { stroke: #8d6840 }
+  .graph-labels { z-index: 2 }
+  .graph-label {
+    position: absolute; transform: translate(-50%, -50%); max-width: 142px;
+    padding: 3px 8px; border-radius: 7px; text-align: center;
+    font-weight: 700; font-size: .73rem; line-height: 1.22;
+    overflow-wrap: anywhere; color: #5e4188; background: #faf8fe;
+  }
+  .graph-label.secondary { color: var(--warm-ink) }
+  .detail { position: sticky; top: 85px; max-height: calc(100dvh - 100px); overflow: auto; padding: clamp(16px, 2vw, 25px) }
+  .editing .detail { position: relative; top: auto; max-height: none; scroll-margin-top: 120px }
+  .flow-node {
+    position: relative; z-index: 1; align-self: center; min-width: 0; width: 100%;
+    min-height: 60px; padding: 12px 15px; border: 1px solid #b6a3d4; border-radius: 8px;
+    background: var(--white); color: var(--ink); text-align: center;
+  }
+  .flow-node[data-type="offer"] { background: #eee7fb; border-color: #9879cc }
+  .flow-node[data-type="terminal"] { border-radius: 31px; background: #eaf5d1; border-color: #9ab468 }
+  .flow-node[data-lane="side"]:not([data-type="decision"]) { background: #fff7e7; border-color: #d6b989 }
+  .flow-node[data-type="decision"] { min-height: 103px; padding: 26px 19%; border: 0; border-radius: 1px; background: transparent; isolation: isolate }
+  .flow-node[data-type="decision"]::before, .flow-node[data-type="decision"]::after {
+    content: ""; position: absolute; z-index: -1;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+  .flow-node[data-type="decision"]::before { inset: 0; background: #ac8751 }
+  .flow-node[data-type="decision"]::after { inset: 2px 3px; background: var(--warm) }
+  .flow-node:hover, .flow-node[aria-pressed="true"] { border-color: var(--violet) }
+  .flow-node[aria-pressed="true"]:not([data-type="decision"]) { box-shadow: inset 0 0 0 1px var(--violet) }
+  .flow-node[data-type="decision"]:is(:hover, [aria-pressed="true"])::before { background: var(--violet) }
+  .flow-node[data-type="decision"][aria-pressed="true"]::after { background: #f5e9d2 }
+  .node-title, .node-summary { display: block; overflow-wrap: anywhere }
+  .node-title { font-weight: 740; line-height: 1.18 }
+  .node-summary { color: var(--muted); font-size: .8rem; line-height: 1.33; margin-top: 4px }
+  .flow-node[data-type="decision"] .node-title { font-size: .90rem }
+  .map-scroll-hint { display: none; padding: 10px 16px; font-size: .8rem; color: var(--muted); border-bottom: 1px solid var(--line) }
+  .map-toolbar { padding: 12px 18px; border-top: 1px solid var(--line) }
+  .detail-caption { font-size: .77rem; font-weight: 740; color: var(--violet); margin-bottom: 8px }
+  .detail h3 { font-size: clamp(1.18rem, 2.5vw, 1.55rem); line-height: 1.14; letter-spacing: -.025em; overflow-wrap: anywhere }
+  .detail-summary { font-size: .9rem; color: var(--muted); margin-block: 7px 13px; overflow-wrap: anywhere }
+  .detail dl { display: grid; gap: 11px; margin-top: 14px }
+  .detail dt { font-weight: 740; font-size: .8rem; color: var(--muted) }
+  .detail dd { font-size: .9rem; white-space: pre-line; overflow-wrap: anywhere }
+  .detail blockquote {
+    background: var(--lilac); padding: 13px 15px; border-radius: 11px;
+    margin-top: 14px; white-space: pre-line; font-size: .93rem; overflow-wrap: anywhere;
+  }
+  .detail blockquote strong { display: block; margin-bottom: 3px; color: var(--violet); font-size: .78rem }
+  .detail .toolbar { margin-top: 15px }
+  .detail .mobile-back { display: none; margin-bottom: 10px }
+  .detail-transitions { display: grid; gap: 6px; margin-top: 12px }
+  .detail-transitions .button { justify-content: flex-start; text-align: left; overflow-wrap: anywhere }
+  .method { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: .88rem }
+  .method summary { cursor: pointer; color: var(--ink); font-weight: 700 }
+  .method p { margin-top: 7px; max-width: 95ch }
+  .field { display: grid; gap: 4px; min-width: 0; font-size: .81rem; font-weight: 650 }
+  .field + .field { margin-top: 9px }
+  .field input, .field textarea, .field select {
+    width: 100%; min-width: 0; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--white); color: var(--ink); font-size: .9rem; font-weight: 400;
+  }
+  .field textarea { resize: vertical; min-height: 3em; field-sizing: content }
+  .hero .field input, .hero .field textarea { color: var(--ink) }
+  .detail-fields { display: grid; gap: 9px }
+  .detail-fields .field + .field { margin-top: 0 }
+  .detail-fields details { border-top: 1px solid var(--line); padding-top: 9px }
+  .detail-fields summary { cursor: pointer; font-size: .88rem; font-weight: 700; margin-bottom: 8px }
+  .position-fields { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 7px }
+  .edge-editor { display: grid; grid-template-columns: minmax(0, 1fr) 37px; align-items: center; gap: 8px; margin-bottom: 9px }
+  .edge-fields { display: grid; gap: 6px; min-width: 0 }
+  .price-tip { margin: 6px 0 12px; font-size: .79rem; color: var(--muted) }
+  .presenting #funnel, .presenting #work-nav, .presenting #edit-mode, .presenting #storage-bar { display: none }
+  .presenting .topbar-inner > .toolbar { margin-left: auto }
+  .presenting .plan { min-height: 165px; padding: 19px }
+  .presenting .plan-copy { font-size: .95rem }
+  .empty { color: var(--muted); font-size: .88rem }
+  noscript { display: block; padding: 20px; color: var(--ink) }
+  @media (max-width: 1060px) {
+    :root { --page-gutter: 20px }
+    .plans { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  }
+  @media (max-width: 900px) {
+    .workspace { display: block }
+    .detail { position: relative; top: auto; max-height: none; margin-top: 10px }
+    .detail .mobile-back { display: inline-flex }
+  }
+  @media (max-width: 500px) {
+    .map-scroll-hint { display: block }
+  }
+  @media (max-width: 740px) {
+    .topbar { position: static }
+    .topbar-inner { gap: 8px 14px; padding-block: 10px; flex-wrap: wrap }
+    .navigation { margin-inline-start: auto }
+    .topbar-inner > .toolbar { width: 100% }
+    .presenting .topbar-inner > .toolbar { width: auto }
+    [id] { scroll-margin-top: 16px }
+    main { padding-top: 15px }
+    .hero { grid-template-columns: 1fr; gap: 18px }
+    .hero-intro { margin-top: 13px }
+    .hero-aside h2 { font-size: 1.36rem }
+    .plans { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  }
+  @media (max-width: 370px) {
+    :root { --page-gutter: 12px }
+    .plans { grid-template-columns: 1fr }
+    .hero { padding: 20px }
+    .node-summary { font-size: .8rem }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner wrap">
+    <a class="brand" href="#club"><span class="brand-mark" aria-hidden="true">↗</span> Клуб педагогов</a>
+    <nav class="navigation" id="work-nav" aria-label="Разделы">
+      <a href="#club">Клуб</a><a href="#funnel">Воронка</a>
+    </nav>
+    <div class="toolbar">
+      <button class="button" type="button" id="present-mode" aria-pressed="false">Презентация клуба</button>
+      <button class="button button-primary" type="button" id="edit-mode" aria-pressed="false">Редактировать</button>
+    </div>
+  </div>
+  <div class="storage-bar" id="storage-bar" hidden>
+    <div class="wrap"><p class="save-note" id="save-note" role="status">Изменения сохраняются в этом браузере</p><button class="button" id="undo-remove" type="button" hidden>Вернуть удалённый шаг</button></div>
+  </div>
+</header>
+<noscript class="wrap">Чтобы открыть и редактировать схему, включите JavaScript в браузере.</noscript>
+<main class="wrap">
+  <section id="club" aria-label="О клубе">
+    <div class="hero" id="hero"></div>
+    <div class="section-head">
+      <h2>Пять уровней участия</h2>
+      <p>Подписка оплачивается ежемесячно</p>
+    </div>
+    <div class="plans" id="plans"></div>
+  </section>
+  <section class="funnel" id="funnel" aria-labelledby="funnel-title">
+    <div class="section-head">
+      <h2 id="funnel-title">Воронка клуба</h2>
+      <p>Метод «Кошка с сосиской»</p>
+    </div>
+    <div class="route-tabs" role="group" aria-label="Ветки воронки">
+      <button class="button route-tab" type="button" data-route="new" aria-pressed="true">Новые подписчики</button>
+      <button class="button route-tab" type="button" data-route="donors" aria-pressed="false">Действующие доны</button>
+    </div>
+    <p class="route-intro" id="route-intro"></p>
+    <div class="tier-tabs" id="tier-tabs" role="group" aria-label="Текущий уровень дона" hidden></div>
+    <div class="workspace">
+      <div class="map" id="flow-map" aria-label="Блок-схема">
+        <div class="map-key" aria-label="Условные обозначения">
+          <span>Действие</span><span class="key-decision">Решение</span><span class="key-terminal">Вход или исход</span>
+        </div>
+        <p class="map-scroll-hint">Прокрутите вправо, чтобы увидеть боковые ветки.</p>
+        <div class="map-window" id="map-window" role="region" aria-label="Полотно схемы" tabindex="0">
+          <div class="board" id="flow"></div>
+        </div>
+        <div class="map-toolbar toolbar" id="map-toolbar" hidden>
+          <button class="button" type="button" data-action="add-step">+ Добавить шаг</button>
+        </div>
+      </div>
+      <aside class="detail" id="detail" aria-label="Карточка выбранного шага"></aside>
+    </div>
+    <details class="method">
+      <summary>Что проверяем в первом запуске</summary>
+      <p><strong>Лид-магнит.</strong> Из урока Макса Удода «Варианты лид-магнитов» взяли пробу с конкретным результатом. Педагогу нужен материал на ближайшее занятие. Поэтому первая игра, раздатка и обзор клуба отвечают на одну задачу.</p>
+      <p><strong>Ключевое действие.</strong> Из «Планирования бюджета» взяли измерение переходов. Для новичков считаем согласие на рассылку, ответ «Провёл(а) игру», переход к первой оплате и саму оплату. У донов сравниваем переходы отдельно по каждому уровню и по одной практической пробе. Открытие ссылки учитываем отдельно от выполнения.</p>
+      <p><strong>Спринт.</strong> Из «Метода спринта» взяли проверку узкого места. Для одного комплекта сравним два обещания — готовый интерактив на завтра и разминка на первые пять минут урока. Если люди подписываются, но не проводят игру, упростим первый раунд. Если проводят, но не покупают, разберём предложение и оформление. Остальные условия теста оставим одинаковыми.</p>
+      <p><strong>Регулярная ценность.</strong> Из «Продуктовой линейки» взяли повод вернуться в следующем месяце. После первого использования предложим участнику один подходящий материал, а к новому месяцу покажем ближайшую тему, реальный анонс или подборку из библиотеки.</p>
+      <p>Перед запуском подготовьте демонстрации, ссылки и реальные кейсы. Проверьте получение событий оплаты и смены уровня. Сроки напоминаний и сообщения в карточках можно править после теста.</p>
+    </details>
+  </section>
+</main>
+<script>
+const initial = {
+  club: {
+    title: "Клуб для педагогов",
+    intro: "Берите игры и раздатки для ближайшего занятия, создавайте задания в Miro и Canva, учитесь на вебинарах и берите готовые уроки из библиотеки.",
+    exampleTitle: "Интерактив на завтра",
+    exampleSteps: "Открыть готовую игру\nВзять раздатку по теме\nПровести занятие с классом",
+  },
+  plans: [
+    { title: "Чат и материалы", price: "279", copy: "Чат клуба, раздатки для уроков и закрытый сайт с интерактивными играми для педагогов. Доступ к сайту открывается по донату." },
+    { title: "Miro и Canva", price: "349", copy: "Работайте в Miro и Canva без ограничений, пока действует подписка." },
+    { title: "Вебинары и курсы", price: "979", copy: "Вебинар — оставьте комментарий.\nКурс или марафон — оставьте комментарий и сделайте репост на свою страницу. По истечении дедлайна продление платное." },
+    { title: "Библиотека уроков", price: "1 200", copy: "Готовые уроки на образовательной платформе. Берите их себе и выдавайте ученикам, в том числе интерактивное чтение на дом." },
+    { title: "VIP", price: "3 000", copy: "Все возможности предыдущих уровней. Вариант для тех, кто хочет поддерживать клуб на более высоком уровне." },
+  ],
+  routes: {
+    new: [
+      {
+        id: "welcome", type: "step", title: "Фанфары и первая игра",
+        summary: "Дать готовый интерактив на ближайший урок",
+        trigger: "Человек подписался на сообщество. Показать приветствие и дать игру сразу.",
+        message: "Та-дам, вы с нами! Держите игру для ближайшего урока. Откройте её и попробуйте первый раунд. Хотите провести занятие целиком? В рассылке сразу пришлём к этой игре раздатку и короткий план. Пишем по делу и делимся материалами, которые можно взять на урок.",
+        action: "Открыть игру. Затем нажать «Получить комплект к игре» и подтвердить подписку на рассылку.",
+        metric: "Новые подписчики сообщества → подписались на рассылку.",
+        next: "Подтвердил подписку на рассылку",
+        alternate: {
+          id: "welcome-no", condition: "Остался только в сообществе", title: "Подарок остаётся у подписчика",
+          summary: "Знакомство продолжится через посты",
+          action: "Оставить первую игру доступной. Человек может вернуться к приглашению в приветственном или закреплённом посте.",
+        },
+      },
+      {
+        id: "kit", type: "step", title: "Комплект «Интерактив на завтра»",
+        summary: "Раздатка, план занятия и один шаг к применению",
+        trigger: "Подписка на рассылку подтверждена. Комплект уходит первым сообщением и доступен в любое время.",
+        message: "Обещанный комплект уже здесь. Распечатайте раздатку, откройте игру и проведите один раунд по плану. Когда попробуете с учениками, нажмите «Провёл(а) игру». А если хочется сначала посмотреть, как устроен клуб, вот короткий обзор.",
+        action: "Выдать комплект сразу. Дать кнопки «Открыть комплект», «Провёл(а) игру» и «Посмотреть клуб».",
+        metric: "Подписались на рассылку → открыли комплект → подтвердили применение. Считать эти события отдельно.",
+        next: "Провёл игру, посмотрел обзор или заинтересовался материалами",
+        alternate: {
+          id: "kit-no", condition: "Комплект остался без реакции", title: "Одно полезное напоминание",
+          summary: "Предложить начать с первого раунда",
+          trigger: "Через два дня без реакции, если подписка на рассылку активна.",
+          message: "Если впереди новый урок, начните с одного раунда. Откройте игру, покажите первый пример и дайте детям выбрать ответ. Раздатка всё ещё здесь.",
+          action: "Напомнить один раз. Если ответа по-прежнему нет, оставить человека в обычной рассылке. При отказе от рассылки остановить сообщения.",
+        },
+      },
+      {
+        id: "demo", type: "offer", title: "Мини-экскурсия по клубу",
+        summary: "Демо сайта и приглашение на уровень 1 за {{1}} в месяц",
+        trigger: "Педагог проявил интерес к материалам или сам выбрал обзор клуба.",
+        message: "Вот как быстро найти следующую игру. Откройте раздел с играми, выберите материал к теме и возьмите раздатку. На первом уровне клуба есть доступ ко всему закрытому сайту с играми, материалам и чату. Подписка стоит {{1}} в месяц.",
+        action: "Показать в коротком видео один путь от выбора игры до раздатки. Кнопка «Подключить уровень 1» сразу ведёт к оформлению.",
+        metric: "Получили предложение → перешли к оформлению → первая подтверждённая оплата.",
+        next: "Подтверждена оплата уровня 1",
+        alternate: {
+          id: "demo-no", condition: "Оплаты пока нет", title: "Ответить на один вопрос",
+          summary: "Активный интерес → один пример по теме",
+          trigger: "Через два дня после клика к оформлению, при действующей рассылке и отсутствии оплаты.",
+          message: "Ищете игру на конкретную тему? Напишите её в ответ — подскажем, что есть в клубе.",
+          action: "После покупки или явного отказа остановить сообщения о первом уровне. При отсутствии реакции оставить обычную полезную рассылку.",
+        },
+      },
+      {
+        id: "first-use", type: "step", title: "Первый урок с клубом",
+        summary: "Открыть доступ и помочь использовать первый материал",
+        trigger: "Оплата подтверждена. Сразу убрать человека из цепочки первой продажи и открыть доступ.",
+        message: "Ура, вы в клубе! Вот чат и закрытый сайт с играми. Начните с одного материала на ближайший урок. Если скажете, какую тему сейчас проходите, подскажем, с чего начать.",
+        action: "Выдать стартовую игру и ссылки на чат, сайт и раздатки. После первого использования или интереса к Miro и Canva начать соответствующий сценарий для донов.",
+        metric: "Оплатили уровень 1 → открыли материалы или подтвердили первый проведённый урок.",
+        handoff: true,
+        next: "Перейти к ветке действующих донов",
+      },
+    ],
+    donors: [
+      {
+        id: "one-two", type: "offer", title: "Уровень 1 → 2 · Miro и Canva",
+        summary: "Два мини-урока, шаблон и пример работы с классом",
+        trigger: "Активен уровень 1. Педагог воспользовался материалами, попросил шаблон или выбрал интерес к инструментам.",
+        message: "Держите два коротких урока. В Canva сделайте свою карточку по шаблону, а в Miro соберите доску для работы с группой. Приложим пример, как такой материал использовали на уроке. Если эти инструменты вам нужны постоянно, уровень 2 даёт безлимитный доступ к Miro и Canva за {{2}} в месяц, пока подписка активна.",
+        action: "Дать два урока и шаблон. Добавить реальный кейс и кнопку «Перейти на уровень 2».",
+        metric: "Донам уровня 1 показали предложение → подтвердился переход на уровень 2.",
+        next: "Подтверждён уровень 2",
+        alternate: {
+          id: "one-two-no", condition: "Не готов повышать уровень", title: "Оставить инструкцию под рукой",
+          summary: "Текущий доступ, обычные материалы",
+          action: "Сохранить текущий уровень. Вернуться к предложению при новом запросе про Miro или Canva.",
+        },
+      },
+      {
+        id: "two-three", type: "offer", title: "Уровень 2 → 3 · Обучение",
+        summary: "Пробный урок из записи вебинара и небольшая практика",
+        trigger: "Активен уровень 2. Педагог попробовал инструменты или попросил помочь сделать собственное задание.",
+        message: "А теперь попробуйте собрать свой интерактив. Вот запись вебинара, а в ней — короткий фрагмент, по которому можно сделать одно задание. На уровне 3 за {{3}} в месяц доступны вебинары, курсы и марафоны. Для вебинара оставьте комментарий. Для курса или марафона нужны комментарий и репост на вашу страницу. На курсах и марафонах есть дедлайны, после них продление платное.",
+        action: "Дать бесплатную запись с таймкодом к практике. Приложить тему ближайшего обучения, условия участия и кнопку «Перейти на уровень 3».",
+        metric: "Донам уровня 2 показали предложение → подтвердился переход на уровень 3.",
+        next: "Подтверждён уровень 3",
+        alternate: {
+          id: "two-three-no", condition: "Пока нет подходящего обучения", title: "Вернуться с подходящей темой",
+          summary: "Повод — конкретный вебинар или марафон",
+          action: "При следующем тематическом анонсе показать результат, даты и условия участия. Явный отказ завершает эту цепочку.",
+        },
+      },
+      {
+        id: "three-four", type: "offer", title: "Уровень 3 → 4 · Библиотека",
+        summary: "Пробное чтение и видео о выдаче задания ученикам",
+        trigger: "Активен уровень 3. Педагог ищет готовые уроки, домашние задания или экономию времени на подготовке.",
+        message: "Держите сразу два подарка. Вот интерактивное чтение для учеников и короткое видео, как назначить его на дом. На уровне 4 за {{4}} в месяц открывается вся библиотека готовых уроков на платформе.",
+        action: "Дать один готовый материал и инструкцию на примере процесса выдачи в библиотеке. Кнопка «Открыть библиотеку» ведёт на оформление уровня 4.",
+        metric: "Донам уровня 3 показали предложение → подтвердился переход на уровень 4.",
+        next: "Подтверждён уровень 4",
+        alternate: {
+          id: "three-four-no", condition: "Не увидел нужного материала", title: "Показать пример по предмету",
+          summary: "Одна подборка, если педагог назвал тему",
+          action: "Подобрать один существующий урок по запросу. Сохранить доступ на текущем уровне.",
+        },
+      },
+      {
+        id: "four-five", type: "offer", title: "Уровень 4 → 5 · VIP",
+        summary: "Предложить поддержать клуб на уровне {{5}} в месяц",
+        trigger: "Активен уровень 4. Педагог пользуется библиотекой и сам проявил интерес к дополнительной поддержке или рассказал, чем клуб ему помог.",
+        message: "Спасибо, что пользуетесь клубом и помогаете ему расти. Если хотите поддерживать проект на более высоком уровне, есть VIP за {{5}} в месяц. В него входят все возможности предыдущих уровней.",
+        action: "Пригласить перейти на VIP. Идея для команды — подарок с символикой клуба после трёх оплаченных месяцев подряд. Футболка или худи после расчёта стоимости и доставки. Добавить мерч в предложение после утверждения условий и готовности отправки.",
+        metric: "Донам уровня 4 показали VIP → подтвердился переход на уровень 5.",
+        next: "Подтверждён уровень 5",
+        alternate: {
+          id: "four-five-no", condition: "Участнику подходит уровень 4", title: "Продолжить работу с библиотекой",
+          summary: "Благодарность и привычный доступ",
+          action: "Оставить текущий уровень. Остановить приглашения в VIP после отказа.",
+        },
+      },
+      {
+        id: "vip", type: "step", title: "Уровень 5 · Участник VIP",
+        summary: "Поблагодарить лично и подтвердить доступ",
+        trigger: "Подтверждена оплата уровня 5.",
+        message: "Спасибо за такую поддержку! Вам доступны все возможности клуба. Если ищете конкретный урок или запись, напишите, и мы поможем найти.",
+        action: "Остановить предложения повышения. Если программа с подарками утверждена, вести отсчёт трёх оплаченных месяцев и уточнять доставку уже при готовности подарка.",
+        metric: "Продление VIP в следующем месяце.",
+      },
+    ],
+  },
+};
+
+const legacySteps = Object.fromEntries(Object.values(initial.routes).flatMap(steps =>
+  steps.flatMap(step => [[step.id, step], ...(step.alternate ? [[step.alternate.id, step.alternate]] : [])])
+));
+const textFields = ["title", "summary", "purpose", "trigger", "asset", "message", "action", "metric"];
+const nodeTypes = { step: "Действие", decision: "Решение", offer: "Предложение", terminal: "Вход или исход" };
+
+function graphNode(id, type, row, lane, copy, connections = []) {
+  const source = legacySteps[id];
+  const original = Object.fromEntries(textFields.filter(key => source?.[key]).map(key => [key, source[key]]));
+  return {
+    id, type, row, lane, ...original, ...copy,
+    links: connections.map(([to, label = ""]) => ({ to, label })),
+  };
+}
+
+const newGraph = [
+  graphNode("new-start", "terminal", 1, 0, {
+    title: "Новый подписчик сообщества",
+    trigger: "Подтверждена подписка на сообщество.",
+    metric: "Новые подписчики, которым показали приветствие.",
+  }, [["welcome"]]),
+  graphNode("welcome", "step", 2, 0, {
+    title: "Фанфары и первая игра",
+    summary: "Зацепить пользой для ближайшего урока",
+    purpose: "Дать повод доверять клубу и показать пользу ещё до приглашения в рассылку.",
+    asset: "Одна готовая игра по конкретной теме, с подсказкой для первого раунда.",
+    action: "Дать игру сразу. Предложить подписаться на рассылку, чтобы получить план и раздатку к той же игре.",
+  }, [["consent"]]),
+  graphNode("consent", "decision", 3, 0, {
+    title: "Подписался на рассылку?",
+    action: "После подтверждения подписки сразу отправить обещанный комплект. При отсутствии подписки продолжать знакомство через сообщество.",
+    metric: "Подтверждённые подписки ÷ новые подписчики, которым показали приглашение.",
+  }, [["kit", "Да"], ["welcome-no", "Нет"]]),
+  graphNode("welcome-no", "terminal", 3, 1, {
+    title: "Остаться на связи через посты",
+    summary: "Первая игра остаётся доступной",
+    purpose: "Сохранить контакт и оставить возможность вернуться к приглашению позже.",
+  }),
+  graphNode("kit", "step", 4, 0, {
+    title: "Довести до первого применения",
+    summary: "Педагог проводит один раунд на уроке",
+    purpose: "Педагог получает конкретный результат с классом и понимает, как использовать материалы клуба.",
+    asset: "Раздатка, план проведения и ссылка на ту же игру. Всё выдаётся сразу после подписки на рассылку.",
+    message: "Вот обещанная раздатка и план к игре. На ближайшем уроке попробуйте один раунд: покажите первый пример и дайте классу выбрать ответ. Когда попробуете, нажмите «Провёл(а) игру». А обзор клуба можно открыть в любой момент.",
+    action: "Выдать комплект. Предложить подтверждение «Провёл(а) игру» и прямую кнопку «Посмотреть клуб» для тех, кто уже заинтересовался.",
+    metric: "Подтверждённые применения ÷ получившие комплект. Открытия и запросы обзора учитываются отдельно.",
+  }, [["applied"]]),
+  graphNode("applied", "decision", 5, 0, {
+    title: "Попробовал игру или запросил обзор?",
+    action: "После любого из двух сигналов показать демо клуба. Если сигнала нет, отправить одну помощь с первым раундом через два дня при активной рассылке.",
+  }, [["demo", "Да"], ["kit-no", "Ещё нет"]]),
+  graphNode("kit-no", "step", 5, 1, {
+    title: "Снять препятствие к первому применению",
+    summary: "Помочь начать с одного раунда",
+    purpose: "Вернуть человека к игре одним прикладным сообщением, пока у него есть актуальная задача.",
+    action: "Предложить короткую подсказку и помощь со ссылкой. Если педагог попробовал игру или сам запросил обзор, показать демо клуба.",
+  }, [["demo", "Есть интерес"], ["newsletter", "Тишина"]]),
+  graphNode("newsletter", "terminal", 6, 1, {
+    title: "Продолжить полезную рассылку",
+    summary: "Напоминания об игре заканчиваются",
+    action: "Вернуться к обычным материалам. При отписке остановить рассылку.",
+  }),
+  graphNode("demo", "offer", 6, 0, {
+    title: "Показать, как повторить результат с клубом",
+    summary: "Следующая игра по нужной теме · {{1}} в месяц",
+    purpose: "Связать опыт с одной игрой и регулярную пользу, за которую человек готов платить.",
+    asset: "Короткое видео с реального закрытого сайта. На примере темы показать выбор игры, раздатки и вход в чат.",
+    message: "Понравилась игра? Вот как найти следующую по вашей теме. В коротком видео показываем сайт с играми, раздатки и чат. Уровень 1 стоит {{1}} в месяц. С ним вы можете каждый раз брать новый материал под свой урок.",
+    action: "Показать демо и сразу дать кнопку «Подключить уровень 1». Если педагог ответил, о чём следующий урок, начать с подходящего примера.",
+  }, [["pay-new"]]),
+  graphNode("pay-new", "decision", 7, 0, {
+    title: "Оплата уровня 1 подтверждена?",
+    action: "Проверять оплату. По подтверждённой покупке закрыть цепочку продажи и выдать доступ.",
+    metric: "Первые оплаты ÷ получившие предложение. Клики к оплате считать отдельно.",
+  }, [["first-use", "Да"], ["checkout", "Ещё нет"]]),
+  graphNode("checkout", "decision", 7, 1, {
+    title: "Начал оформление?",
+    action: "Проверить переход к оплате. Если педагог начал оформление, можно один раз помочь. Остальным оставить обычные материалы.",
+  }, [["demo-no", "Да"], ["new-nurture", "Нет"]]),
+  graphNode("demo-no", "step", 8, 1, {
+    title: "Уточнить, что мешает покупке",
+    summary: "Одна помощь для тех, кто начал оформление",
+    trigger: "Клик к оформлению, два дня без оплаты, активная рассылка.",
+    action: "Помочь с доступом или подобрать пример по теме. При отсутствии интереса завершить предложение. Оплата в любой момент ведёт к выдаче доступа.",
+  }, [["first-use", "Оплатил"], ["new-nurture", "Без покупки"]]),
+  graphNode("new-nurture", "terminal", 9, 1, {
+    title: "Сохранить контакт без повторной продажи",
+    summary: "Обычные материалы или завершение рассылки",
+    action: "Продолжать полезную рассылку при активной подписке. Явный отказ завершает текущую цепочку.",
+  }),
+  graphNode("first-use", "step", 8, 0, {
+    title: "Подтвердить ценность покупки на первом уроке",
+    summary: "Выдать доступ и помочь выбрать один игровой материал",
+    purpose: "Педагог успевает воспользоваться купленным уровнем и знает, куда идти за следующим материалом.",
+    action: "Сразу открыть чат и материалы. Предложить одну игру по актуальной теме и попросить отметить, когда она использована.",
+  }, [["new-donor", "Уровень активен"]]),
+  graphNode("new-donor", "terminal", 9, 0, {
+    title: "Действующий дон на уровне 1",
+    summary: "Следующий сценарий учитывает текущий доступ",
+    jump: "level1",
+  }),
+];
+
+const upgrades = [
+  {
+    id: "one-two", topic: "Miro и Canva",
+    decision: "Нужно создать свой материал?",
+    interest: "Уровень 1 активен. Педагог попросил шаблон, выбрал интерес к инструментам или рассказал, что готовит своё задание.",
+    proof: "Помочь собрать первое своё задание",
+    proofSummary: "Карточка в Canva или доска в Miro",
+    asset: "Два коротких урока, редактируемый шаблон и подтверждённый кейс применения с классом.",
+    trial: "Предложить сделать одну карточку или доску. Дать кнопку «Собрал(а)» и прямой переход к уровням для готовых подключиться.",
+    event: "Педагог подтвердил, что собрал карточку или доску.",
+    offer: "Предложить доступ для регулярной работы",
+    next: "Помочь начать работу в Miro и Canva",
+    nextAction: "Поблагодарить и выдать доступ. Помочь открыть нужный инструмент и перенести туда первое задание. Интерес к обучению проверяем после старта.",
+  },
+  {
+    id: "two-three", topic: "Обучение",
+    decision: "Хочет делать задания самостоятельно?",
+    interest: "Уровень 2 активен. Педагог работает с инструментами и ищет способ создавать свои интерактивы или выбрал тему для обучения.",
+    proof: "Дать попробовать обучение на практике",
+    proofSummary: "Одно задание по фрагменту вебинара",
+    asset: "Бесплатная запись вебинара в любое время. Отметить один короткий фрагмент, по которому можно сделать задание.",
+    trial: "Дать таймкод и предложить повторить один приём. В ответ можно отметить «Повторил(а)» или выбрать тему следующего обучения.",
+    event: "Педагог подтвердил практику. Выбор темы обучения учитывается отдельно.",
+    offer: "Предложить обучение по нужной теме",
+    next: "Помочь выбрать ближайшее обучение",
+    nextAction: "Подтвердить доступ и показать актуальный вебинар или марафон. Напомнить, какое действие нужно для участия и когда дедлайн.",
+  },
+  {
+    id: "three-four", topic: "Библиотека",
+    decision: "Нужны готовые задания для учеников?",
+    interest: "Уровень 3 активен. Педагог ищет урок по теме, домашнее чтение или способ сэкономить время на подготовке.",
+    proof: "Дать попробовать выдачу готового урока",
+    proofSummary: "Пробное чтение с инструкцией по выдаче",
+    asset: "Два подарка — интерактивное чтение и короткая инструкция по выдаче ученикам.",
+    trial: "Предложить открыть пробное задание как ученик и посмотреть путь выдачи. Попросить подтвердить, что педагог проверил материал и готов дать его классу.",
+    event: "Педагог подтвердил, что проверил пробное задание и готов его выдать.",
+    offer: "Предложить готовые материалы на следующие уроки",
+    next: "Помочь выдать первый урок ученикам",
+    nextAction: "Открыть доступ к библиотеке. Помочь найти урок по теме и выдать его группе или конкретному ученику.",
+  },
+  {
+    id: "four-five", topic: "VIP",
+    decision: "Хочет сильнее поддержать клуб?",
+    interest: "Уровень 4 активен. Участник сам проявил интерес к дополнительной поддержке или спросил о VIP.",
+    offer: "Дать возможность поддержать клуб",
+    next: "Поблагодарить лично и подтвердить доступ",
+    nextAction: "Подтвердить доступ ко всем возможностям клуба. Для команды — проверить идею с футболкой или худи после трёх оплаченных месяцев подряд. Решение зависит от стоимости и доставки.",
+  },
+];
+
+function makeUpgrade(info, index) {
+  const from = index + 1;
+  const to = from + 1;
+  const offerRow = info.proof ? 5 : 3;
+  const pay = info.id + "-pay";
+  const success = info.id + "-start-using";
+  const stay = info.id + "-stay";
+  const interest = info.id + "-interest";
+  const proof = info.id + "-trial";
+  const proofDecision = info.id + "-trial-result";
+  const next = info.id + "-next";
+  return [
+    graphNode(info.id + "-entry", "terminal", 1, 0, {
+      title: "Дон на уровне " + from,
+      summary: "Активная подписка · {{" + from + "}} в месяц",
+      trigger: "Оплачен уровень " + from + ". Проверяем текущий уровень перед каждым предложением.",
+    }, [[interest]]),
+    graphNode(interest, "decision", 2, 0, {
+      title: info.decision,
+      trigger: info.interest,
+      action: "Использовать ответ или явный интерес к теме. При отсутствии интереса дать участнику освоиться и дождаться актуального повода.",
+      metric: "Доны этого уровня, у которых подтверждён интерес ÷ участники уровня в этом запуске.",
+    }, [[info.proof ? proof : info.id, "Да"], [stay, "Пока нет"]]),
+    graphNode(stay, "terminal", 2, 1, {
+      title: "Дать освоиться на текущем уровне",
+      summary: "Продолжить помогать с тем, за что уже заплатил",
+      action: "Помочь воспользоваться текущим доступом. Вернуться к предложению только по новому запросу или подходящему анонсу.",
+    }),
+    ...(info.proof ? [
+      graphNode(proof, "step", 3, 0, {
+        title: info.proof, summary: info.proofSummary,
+        purpose: "Дать участнику одну небольшую пробу, из которой становится ясна ценность следующего уровня.",
+        asset: info.asset, action: info.trial, metric: info.event,
+      }, [[proofDecision]]),
+      graphNode(proofDecision, "decision", 4, 0, {
+        title: "Попробовал или запросил доступ?",
+        action: "Подтвердил пробу или сам запросил условия — показать предложение. Если ответа пока нет, помочь с одним конкретным действием по теме.",
+      }, [[info.id, "Да"], [info.id + "-trial-help", "Ещё нет"]]),
+      graphNode(info.id + "-trial-help", "step", 4, 1, {
+        title: "Помочь завершить пробу",
+        summary: "Одна подсказка по материалу или ответ на вопрос",
+        action: "Отправить одну подсказку при активной рассылке. Если человек подтвердил пробу или запросил доступ, показать предложение. Иначе продолжить помощь с текущим уровнем.",
+      }, [[info.id, "Есть интерес"]]),
+    ] : []),
+    graphNode(info.id, "offer", offerRow, 0, {
+      title: info.offer,
+      summary: info.topic + " · {{" + to + "}} в месяц",
+      purpose: info.proof
+        ? "Связать практический результат с постоянной пользой следующего уровня."
+        : "Предложить VIP участнику, который сам хочет поддержать клуб сильнее.",
+      trigger: info.proof ? "Участник попробовал материал или сам нажал «Посмотреть уровень»." : info.interest,
+      asset: info.proof ? "Показать один релевантный пример и условия уровня." : "Условия VIP. Подарок с символикой клуба обсуждается отдельно.",
+      action: info.proof
+        ? "Сослаться на результат пробы, назвать цену и условия и дать кнопку перехода на уровень " + to + "."
+        : "Поблагодарить и дать кнопку «Поддержать клуб». Идею с мерчем включим в предложение после утверждения.",
+    }, [[pay]]),
+    graphNode(pay, "decision", offerRow + 1, 0, {
+      title: "Переход на уровень " + to + " подтверждён?",
+      action: "Проверяем оплату и фактический уровень. По подтверждению сразу открываем оплаченные возможности.",
+      metric: "Подтверждённые переходы ÷ получившие предложение. Отдельно по переходу " + from + " → " + to + ".",
+    }, [[success, "Да"], [info.id + "-no", "Ещё нет"]]),
+    graphNode(info.id + "-no", "terminal", offerRow + 1, 1, {
+      title: "Сохранить текущий доступ",
+      summary: "Новый повод или ответ на конкретный вопрос",
+      action: legacySteps[info.id + "-no"].action + " Если оплата всё же пришла, выдать новый доступ.",
+    }, [[success, "Позже оплатил"]]),
+    graphNode(success, "step", offerRow + 2, 0, {
+      title: info.next,
+      summary: "Сначала выдать доступ и дать один понятный старт",
+      action: info.nextAction,
+      metric: "Использовали возможность нового уровня ÷ подтвердившие переход.",
+    }, [[next]]),
+    graphNode(next, "terminal", offerRow + 3, 0, {
+      title: "Активен уровень " + to,
+      summary: "Дальше — сценарий по новому уровню",
+      jump: "level" + to,
+    }),
+  ];
+}
+
+const vipGraph = [
+  graphNode("vip-entry", "terminal", 1, 0, {
+    title: "Дон на уровне 5", summary: "VIP · {{5}} в месяц",
+  }, [["vip"]]),
+  graphNode("vip", "step", 2, 0, {
+    title: "Подтвердить ценность поддержки",
+    summary: "Личное спасибо, доступ и помощь с материалами",
+    purpose: "Показать, как участник может пользоваться всеми уровнями клуба уже сейчас.",
+  }, [["vip-month"]]),
+  graphNode("vip-month", "step", 3, 0, {
+    title: "Дать повод вернуться в следующем месяце",
+    summary: "Одна подходящая подборка или актуальный анонс",
+    asset: "Реальная подборка по интересу участника либо тема ближайшего обучения.",
+    action: "Показать, что участник сможет применить в новом месяце. Если подарок утверждён, уточнить условия отправки отдельно.",
+  }, [["vip-renew"]]),
+  graphNode("vip-renew", "decision", 4, 0, {
+    title: "Подписка продлена?", metric: "Продлили VIP ÷ дошедшие до продления.",
+  }, [["vip-continue", "Да"], ["vip-no", "Нет"]]),
+  graphNode("vip-continue", "terminal", 5, 0, {
+    title: "Продолжает как VIP",
+  }),
+  graphNode("vip-no", "terminal", 4, 1, {
+    title: "Помочь с продлением по запросу",
+    action: "Уточнить вопрос о продлении, если участник сам обратился.",
+  }),
+];
+
+const defaultGraphs = {
+  new: newGraph,
+  ...Object.fromEntries(upgrades.map((info, index) => ["level" + (index + 1), makeUpgrade(info, index)])),
+  level5: vipGraph,
+};
+
+const storageKey = "teacher-club-funnel-v2";
+const legacyStorageKey = "teacher-club-funnel-v1";
+const $ = id => document.getElementById(id);
+const routeButtons = [...document.querySelectorAll("[data-route]")];
+const detailFields = [
+  ["purpose", "Зачем нужен этот шаг"],
+  ["trigger", "Когда срабатывает"],
+  ["asset", "Что даём"],
+  ["action", "Что делаем"],
+  ["metric", "Что измеряем"],
+];
+let storageError = false;
+let state = readState();
+let graphKey = "new";
+let selected = currentGraph()[0]?.id;
+let editing = false;
+let presenting = false;
+let lastRemoved;
+let wireFrame;
+
+function currentGraph() {
+  return state.graphs[graphKey];
+}
+
+function readState() {
+  const fresh = structuredClone({ club: initial.club, plans: initial.plans, graphs: defaultGraphs });
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved?.club && saved.plans?.length === 5 && Object.keys(defaultGraphs).every(key => Array.isArray(saved.graphs?.[key]))) {
+      return saved;
+    }
+    const previous = JSON.parse(localStorage.getItem(legacyStorageKey));
+    if (previous?.club && previous.plans?.length === 5) migratePrevious(fresh, previous);
+  } catch {
+    storageError = true;
+  }
+  return fresh;
+}
+
+function migratePrevious(fresh, previous) {
+  fresh.club = { ...fresh.club, ...previous.club };
+  fresh.plans = fresh.plans.map((plan, index) => ({ ...plan, ...previous.plans[index] }));
+  const mainLinks = {
+    welcome: "consent", kit: "applied", demo: "pay-new", "first-use": "new-donor",
+    ...Object.fromEntries(upgrades.map(info => [info.id, info.id + "-pay"])),
+  };
+  for (const [route, initialKey] of [["new", "new"], ["donors", "level1"]]) {
+    let graph = fresh.graphs[initialKey];
+    let previousStep;
+    for (const item of previous.routes?.[route] || []) {
+      graph = Object.values(fresh.graphs).find(list => list.some(step => step.id === item.id)) || graph;
+      const step = migrateNode(graph, item, 0);
+      if (!legacySteps[item.id] && graph.includes(previousStep)) previousStep.links.push({ to: step.id, label: "" });
+      if (item.alternate) {
+        const branch = migrateNode(graph, item.alternate, 1);
+        const incoming = graph.flatMap(node => node.links).find(link => link.to === branch.id);
+        const oldCondition = legacySteps[branch.id]?.condition;
+        if (!incoming) step.links.push({ to: branch.id, label: item.alternate.condition || "" });
+        else if (item.alternate.condition !== oldCondition) incoming.label = item.alternate.condition || "";
+      }
+      if (typeof item.next === "string" && item.next !== legacySteps[item.id]?.next) {
+        const transition = graph.find(node => node.id === mainLinks[item.id])?.links[0] || step.links[0];
+        if (transition) transition.label = item.next;
+      }
+      previousStep = step;
+    }
+  }
+}
+
+function migrateNode(graph, item, lane) {
+  const legacy = legacySteps[item.id];
+  let step = graph.find(node => node.id === item.id);
+  if (!step) {
+    step = graphNode(item.id, lane ? "terminal" : "step", lastRow(graph) + 1, lane, {});
+    graph.push(step);
+  }
+  for (const key of textFields) {
+    if (typeof item[key] === "string" && item[key] !== legacy?.[key]) step[key] = item[key];
+  }
+  return step;
+}
+
+function lastRow(graph) {
+  return Math.max(0, ...graph.map(step => step.row));
+}
+
+function updateStatus() {
+  $("storage-bar").hidden = !editing && !storageError;
+  $("undo-remove").hidden = !editing || !lastRemoved;
+  $("save-note").toggleAttribute("data-error", storageError);
+  if (storageError) $("save-note").textContent = "Локальное хранилище недоступно. Правки могут пропасть после закрытия страницы.";
+}
+
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    storageError = false;
+    $("save-note").textContent = "Изменения сохранены в этом браузере";
+  } catch {
+    storageError = true;
+  }
+  updateStatus();
+}
+
+function escapeHtml(text = "") {
+  return String(text).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char]);
+}
+
+function display(text = "") {
+  return escapeHtml(text.replace(/\{\{([1-5])\}\}/g, (_, level) => state.plans[Number(level) - 1].price + " ₽"));
+}
+
+function field(name, label, value, options = {}) {
+  const { group = "step", index, multiline = false } = options;
+  const attrs = `data-field="${name}" data-group="${group}"${index === undefined ? "" : ` data-index="${index}"`}`;
+  const input = multiline
+    ? `<textarea rows="2" ${attrs}>${escapeHtml(value)}</textarea>`
+    : `<input type="text" ${attrs} value="${escapeHtml(value)}">`;
+  return `<label class="field">${label}${input}</label>`;
+}
+
+function renderClub() {
+  const club = state.club;
+  $("hero").innerHTML = editing
+    ? `<div>${field("title", "Название клуба", club.title, { group: "club" })}
+        ${field("intro", "Описание клуба", club.intro, { group: "club", multiline: true })}</div>
+       <div class="hero-aside">${field("exampleTitle", "Название примера", club.exampleTitle, { group: "club" })}
+        ${field("exampleSteps", "Шаги примера, по одному на строку", club.exampleSteps, { group: "club", multiline: true })}</div>`
+    : `<div><h1>${escapeHtml(club.title)}</h1><p class="hero-intro">${escapeHtml(club.intro)}</p></div>
+       <div class="hero-aside"><h2>${escapeHtml(club.exampleTitle)}</h2>
+        <ol>${club.exampleSteps.split("\n").filter(line => line.trim()).map(line => `<li>${escapeHtml(line)}</li>`).join("")}</ol></div>`;
+
+  $("plans").innerHTML = state.plans.map((plan, index) => {
+    const fields = editing
+      ? field("title", "Название", plan.title, { group: "plan", index })
+        + field("price", "Цена в рублях", plan.price, { group: "plan", index })
+        + field("copy", "Описание уровня", plan.copy, { group: "plan", index, multiline: true })
+      : `<h3>${escapeHtml(plan.title)}</h3><div class="plan-price">${escapeHtml(plan.price)} ₽</div>
+          <p class="plan-copy">${escapeHtml(plan.copy)}</p>`;
+    return `<article class="plan"><span class="plan-level">Уровень ${index + 1}</span>${fields}</article>`;
+  }).join("");
+}
+
+function displayPositions(nodes) {
+  const occupied = [new Set(), new Set()];
+  return [...nodes].sort((a, b) => a.row - b.row || a.lane - b.lane).map(step => {
+    let row = step.row;
+    while (occupied[step.lane].has(row)) row++;
+    occupied[step.lane].add(row);
+    return { step, row };
+  }).sort((a, b) => a.row - b.row || a.step.lane - b.step.lane);
+}
+
+function nodeMarkup(step, row) {
+  return `<button class="flow-node" type="button" data-node="${escapeHtml(step.id)}"
+      data-type="${step.type}" data-lane="${step.lane ? "side" : "main"}" data-row="${row}"
+      style="grid-row:${row};grid-column:${step.lane + 1}" aria-pressed="${selected === step.id}">
+      <span class="node-title">${display(step.title) || "Шаг без названия"}</span>
+      ${step.summary ? `<span class="node-summary">${display(step.summary)}</span>` : ""}
+    </button>`;
+}
+
+function renderDiagram() {
+  const isNew = graphKey === "new";
+  $("route-intro").textContent = isNew
+    ? "От первой пользы на уроке до покупки. Нажмите на блок, чтобы открыть его цель, сообщение и выходы."
+    : "Выберите оплаченный уровень. В схеме видно, когда предлагать следующий и что делать при каждом ответе.";
+  for (const button of routeButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.route === (isNew ? "new" : "donors")));
+  }
+  const tiers = $("tier-tabs");
+  tiers.hidden = isNew;
+  tiers.innerHTML = isNew ? "" : "<span>Оплаченный уровень</span>" + state.plans.map((plan, index) => {
+    const key = "level" + (index + 1);
+    return `<button class="button" type="button" data-graph="${key}" aria-pressed="${graphKey === key}">${index + 1} · ${escapeHtml(plan.price)} ₽</button>`;
+  }).join("");
+  $("map-toolbar").hidden = !editing;
+  $("flow").innerHTML = `<svg class="graph-lines" id="graph-lines" aria-hidden="true"></svg>
+    <div class="graph-labels" id="graph-labels" aria-hidden="true"></div>`
+    + (currentGraph().length ? displayPositions(currentGraph()).map(({ step, row }) => nodeMarkup(step, row)).join("")
+      : '<p class="empty">В этой ветке пока нет шагов.</p>');
+  scheduleEdges();
+}
+
+function scheduleEdges() {
+  if (wireFrame !== undefined) return;
+  wireFrame = requestAnimationFrame(() => { wireFrame = undefined; drawEdges(); });
+}
+
+function wireRoute(source, target, boardWidth) {
+  if (source.lane === target.lane && target.row === source.row + 1) {
+    const middle = (source.bottom + target.top) / 2;
+    return {
+      line: `M${source.x},${source.bottom} V${middle} H${target.x} V${target.top}`,
+      labelX: (source.x + target.x) / 2, labelY: middle,
+    };
+  }
+  if (source.lane === target.lane) {
+    const side = source.lane ? "right" : "left";
+    const rail = source.lane ? boardWidth - 19 : 19;
+    return {
+      line: `M${source[side]},${source.y} H${rail} V${target.y} H${target[side]}`,
+      labelX: rail, labelY: (source.y + target.y) / 2, labelWidth: 60,
+    };
+  }
+  const towardRight = source.lane === 0;
+  const from = towardRight ? source.right : source.left;
+  const to = towardRight ? target.left : target.right;
+  const middle = (from + to) / 2;
+  const leavingSideBlock = source.lane === 1 && target.row > source.row;
+  const startY = source.y + (leavingSideBlock ? Math.min(18, (source.bottom - source.top) / 4) : 0);
+  return {
+    line: `M${from},${startY} H${middle} V${target.y} H${to}`,
+    labelX: middle, labelY: (startY + target.y) / 2, labelWidth: Math.abs(to - from) - 6,
+  };
+}
+
+function drawEdges() {
+  const board = $("flow");
+  const svg = $("graph-lines");
+  if (!svg || !$("flow-map").getClientRects().length) return;
+  const area = board.getBoundingClientRect();
+  const boxes = new Map([...board.querySelectorAll("[data-node]")].map(element => {
+    const bounds = element.getBoundingClientRect();
+    const left = bounds.left - area.left;
+    const top = bounds.top - area.top;
+    return [element.dataset.node, {
+      left, top, right: left + bounds.width, bottom: top + bounds.height,
+      x: left + bounds.width / 2, y: top + bounds.height / 2,
+      lane: Number(element.dataset.lane === "side"), row: Number(element.dataset.row),
+    }];
+  }));
+  const paths = [];
+  const labels = [];
+  for (const step of currentGraph()) {
+    const source = boxes.get(step.id);
+    for (const link of step.links) {
+      const target = boxes.get(link.to);
+      if (!source || !target) continue;
+      const path = wireRoute(source, target, area.width);
+      const color = source.lane || target.lane ? "secondary" : "primary";
+      paths.push(`<path class="${color}" d="${path.line}" marker-end="url(#arrow-${color})"/>`);
+      if (link.label) {
+        const maxWidth = path.labelWidth ? `max-width:${Math.max(46, path.labelWidth)}px` : "";
+        labels.push(`<span class="graph-label ${color}" style="left:${path.labelX}px;top:${path.labelY}px;${maxWidth}">${display(link.label)}</span>`);
+      }
+    }
+  }
+  svg.innerHTML = `<defs>
+    <marker id="arrow-primary" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 8,4 0,8" fill="#74579d"/></marker>
+    <marker id="arrow-secondary" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 8,4 0,8" fill="#8d6840"/></marker>
+    </defs>` + paths.join("");
+  $("graph-labels").innerHTML = labels.join("");
+}
+
+function activeStep() {
+  return currentGraph().find(node => node.id === selected);
+}
+
+function labelForJump(key) {
+  return key === "level5" ? "Открыть сценарий VIP" : "Открыть сценарий уровня " + key.slice(-1);
+}
+
+function editableOutputs(step) {
+  const options = currentGraph().filter(node => node.id !== step.id);
+  const links = step.links.map((link, index) => `<div class="edge-editor">
+    <div class="edge-fields">
+      ${field("label", "Подпись на стрелке", link.label, { group: "link", index })}
+      <label class="field">Ведёт к блоку
+        <select data-field="to" data-group="link" data-index="${index}">
+          <option value="">Выберите блок</option>
+          ${options.map(node => `<option value="${escapeHtml(node.id)}" ${node.id === link.to ? "selected" : ""}>${display(node.title) || "Шаг без названия"}</option>`).join("")}
+        </select>
+      </label>
+    </div>
+    <button class="button button-danger" type="button" data-action="remove-link" data-index="${index}" aria-label="Удалить переход ${index + 1}">×</button>
+    </div>`).join("");
+  return `<details open><summary>Стрелки из блока</summary>
+    ${links}<button class="button" type="button" data-action="add-link" ${options.length ? "" : "disabled"}>+ Добавить переход</button></details>`;
+}
+
+function renderDetail() {
+  const step = activeStep();
+  const panel = $("detail");
+  if (!step) {
+    panel.innerHTML = '<p class="empty">Добавьте шаг, чтобы заполнить его карточку.</p>';
+    return;
+  }
+  const caption = nodeTypes[step.type];
+  const back = '<button class="button mobile-back" type="button" data-action="back-to-map">↑ К блок-схеме</button>';
+  if (!editing) {
+    const rows = detailFields.filter(([name]) => step[name])
+      .map(([name, label]) => `<div><dt>${label}</dt><dd>${display(step[name])}</dd></div>`).join("");
+    const exits = step.links.flatMap(link => {
+      const target = currentGraph().find(node => node.id === link.to);
+      if (!target) return [];
+      return `<button class="button" type="button" data-go-node="${escapeHtml(target.id)}">
+          ${link.label ? display(link.label) + " → " : "→ "}${display(target.title) || "Следующий шаг"}</button>`;
+    });
+    if (step.jump) exits.push(`<button class="button" type="button" data-graph="${step.jump}">${labelForJump(step.jump)} →</button>`);
+    panel.innerHTML = `${back}<p class="detail-caption">${caption}</p><h3 tabindex="-1">${display(step.title) || "Шаг без названия"}</h3>
+      <p class="detail-summary">${display(step.summary)}</p>
+      ${rows ? `<dl>${rows}</dl>` : ""}
+      ${step.message ? `<blockquote><strong>Текст сообщения</strong>${display(step.message)}</blockquote>` : ""}
+      ${exits.length ? `<div class="detail-transitions" aria-label="Переходы">${exits.join("")}</div>` : ""}
+      <div class="toolbar"><button class="button" type="button" data-action="edit-step">Редактировать блок</button></div>`;
+    return;
+  }
+
+  panel.innerHTML = `${back}<p class="detail-caption">${caption}</p>
+    <p class="price-tip">Вставьте {{1}}–{{5}}, чтобы подставить цену нужного уровня.</p>
+    <div class="detail-fields">
+      ${field("title", "Цель блока или вопрос решения", step.title)}
+      ${field("summary", "Короткая подпись на схеме", step.summary)}
+      <details open><summary>Вид и положение блока</summary>
+        <label class="field">Форма
+          <select data-field="type" data-group="step">
+            ${Object.entries(nodeTypes).map(([type, label]) => `<option value="${type}" ${type === step.type ? "selected" : ""}>${label}</option>`).join("")}
+          </select>
+        </label>
+        <div class="position-fields">
+          <label class="field">Колонка
+            <select data-field="lane" data-group="step">
+              <option value="0" ${!step.lane ? "selected" : ""}>Основной путь</option><option value="1" ${step.lane ? "selected" : ""}>Боковая ветка</option>
+            </select>
+          </label>
+          <label class="field">Строка<input type="number" min="1" max="99" data-field="row" data-group="step" value="${step.row}"></label>
+        </div>
+      </details>
+      ${editableOutputs(step)}
+      <details open><summary>Содержание шага</summary>
+        ${[...detailFields, ["message", "Текст сообщения"]].map(([name, label]) => field(name, label, step[name], { multiline: true })).join("")}
+      </details>
+    </div>
+    <div class="toolbar"><button class="button button-danger" type="button" data-action="remove">Удалить блок</button></div>`;
+}
+
+function render() {
+  document.body.classList.toggle("editing", editing);
+  document.body.classList.toggle("presenting", presenting);
+  $("edit-mode").setAttribute("aria-pressed", String(editing));
+  $("edit-mode").textContent = editing ? "Готово" : "Редактировать";
+  $("present-mode").setAttribute("aria-pressed", String(presenting));
+  $("present-mode").textContent = presenting ? "Вернуться к воронке" : "Презентация клуба";
+  updateStatus();
+  renderClub();
+  renderDiagram();
+  renderDetail();
+}
+
+function selectNode(id) {
+  selected = id;
+  for (const button of $("flow").querySelectorAll("[data-node]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.node === selected));
+  }
+  renderDetail();
+}
+
+function selectGraph(key, goToMap = false) {
+  if (!Object.hasOwn(state.graphs, key) || key === graphKey) return;
+  graphKey = key;
+  selected = currentGraph()[0]?.id;
+  $("map-window").scrollLeft = 0;
+  renderDiagram();
+  renderDetail();
+  if (goToMap) $("tier-tabs").scrollIntoView({ block: "start" });
+}
+
+function graphButton(id = selected) {
+  return [...$("flow").querySelectorAll("[data-node]")].find(button => button.dataset.node === id);
+}
+
+function openDetail() {
+  const panel = $("detail");
+  if (matchMedia("(max-width: 900px)").matches || editing) panel.scrollIntoView({ block: "start" });
+  (panel.querySelector("input") || panel.querySelector("h3"))?.focus({ preventScroll: true });
+}
+
+function refreshGraph() {
+  persist();
+  renderDiagram();
+  renderDetail();
+}
+
+function addStep() {
+  const id = crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);
+  currentGraph().push(graphNode(id, "step", lastRow(currentGraph()) + 1, 0, { title: "Новый блок" }));
+  selected = id;
+  refreshGraph();
+  openDetail();
+}
+
+function removeStep() {
+  const index = currentGraph().findIndex(node => node.id === selected);
+  const [step] = currentGraph().splice(index, 1);
+  const incoming = [];
+  for (const node of currentGraph()) {
+    node.links = node.links.filter((link, position) => {
+      if (link.to !== step.id) return true;
+      incoming.push({ id: node.id, link, position });
+      return false;
+    });
+  }
+  lastRemoved = { graphKey, index, step, incoming };
+  selected = currentGraph()[Math.min(index, currentGraph().length - 1)]?.id;
+  refreshGraph();
+  $("undo-remove").focus();
+}
+
+function undoRemove() {
+  graphKey = lastRemoved.graphKey;
+  const { index, step, incoming } = lastRemoved;
+  currentGraph().splice(index, 0, step);
+  for (const { id, link, position } of incoming) {
+    currentGraph().find(node => node.id === id)?.links.splice(position, 0, link);
+  }
+  selected = step.id;
+  lastRemoved = undefined;
+  refreshGraph();
+  openDetail();
+}
+
+const actions = {
+  "edit-step": () => { editing = true; render(); openDetail(); },
+  "add-step": addStep,
+  "remove": removeStep,
+  "add-link": () => {
+    activeStep().links.push({ to: "", label: "" });
+    refreshGraph();
+    $("detail").querySelector(".edge-editor:last-of-type input")?.focus({ preventScroll: true });
+  },
+  "remove-link": button => { activeStep().links.splice(Number(button.dataset.index), 1); refreshGraph(); },
+  "back-to-map": () => {
+    const active = graphButton();
+    active?.focus({ preventScroll: true });
+    (active || $("flow-map")).scrollIntoView({ block: "center", inline: "nearest" });
+  },
+};
+
+document.addEventListener("click", event => {
+  const routeButton = event.target.closest("[data-route]");
+  const graphControl = event.target.closest("[data-graph]");
+  const nodeButton = event.target.closest("[data-node]");
+  const jumpButton = event.target.closest("[data-go-node]");
+  const actionButton = event.target.closest("[data-action]");
+  if (routeButton?.dataset.route === "new") selectGraph("new");
+  if (routeButton?.dataset.route === "donors" && graphKey === "new") selectGraph("level1");
+  if (graphControl) {
+    const fromDetail = Boolean(graphControl.closest("#detail"));
+    selectGraph(graphControl.dataset.graph, fromDetail);
+    if (!fromDetail) $("tier-tabs").querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  }
+  if (nodeButton) {
+    selectNode(nodeButton.dataset.node);
+    if (matchMedia("(max-width: 900px)").matches || editing) openDetail();
+  }
+  if (jumpButton) {
+    selectNode(jumpButton.dataset.goNode);
+    const target = graphButton();
+    target?.scrollIntoView({ block: "center", inline: "nearest" });
+    if (matchMedia("(max-width: 900px)").matches) openDetail();
+    else target?.focus({ preventScroll: true });
+  }
+  if (actionButton && !actionButton.disabled) actions[actionButton.dataset.action](actionButton);
+});
+
+document.addEventListener("input", event => {
+  const { field: name, group, index } = event.target.dataset;
+  if (!name) return;
+  const value = event.target.value;
+  if (group === "club") state.club[name] = value;
+  if (group === "plan") state.plans[Number(index)][name] = value;
+  if (group === "step") {
+    const step = activeStep();
+    if (name === "row" && !value) return;
+    if (name === "row") step.row = Math.max(1, Math.min(99, Math.round(Number(value))));
+    else if (name === "lane") step.lane = Number(value);
+    else step[name] = value;
+  }
+  if (group === "link") activeStep().links[Number(index)][name] = value;
+  persist();
+  if (group !== "club") renderDiagram();
+});
+
+$("edit-mode").addEventListener("click", () => { editing = !editing; render(); });
+$("present-mode").addEventListener("click", () => {
+  presenting = !presenting;
+  editing = false;
+  render();
+  $("club").scrollIntoView();
+});
+$("undo-remove").addEventListener("click", undoRemove);
+
+if (typeof ResizeObserver === "function") new ResizeObserver(scheduleEdges).observe($("flow"));
+render();
+</script>
+</body>
+</html>
